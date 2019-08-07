@@ -6,7 +6,12 @@ A topdown office crawler hack and slash
 
 ## How do I generate a level?
 
-Simply import the level root object. You can assign different level generation data if you wish.
+Drag the LevelRoot prefab to your scene. 
+
+If using nested prefabs, YOU MUST UNPACK THE PREFAB. Right click on the level root prefab
+imported in your scene then click "Unpack Prefab Completely".
+
+You can assign different level generation data if you wish.
 The level will be generated when you play the scene.
 
 In the editor, click "generate level" to test a full level generation.
