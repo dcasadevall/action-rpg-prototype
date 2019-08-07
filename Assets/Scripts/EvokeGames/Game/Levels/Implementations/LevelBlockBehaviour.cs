@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 using EvokeGames.Debug;
 using EvokeGames.Game.Levels.Prototype;
 using EvokeGames.Game.Utils;
@@ -8,33 +7,31 @@ using Sirenix.OdinInspector;
 using UnityEngine;
 
 namespace EvokeGames.Game.Levels.Implementations {
-    // TODO: Remove SerializedMonobehaviour. Use only for editor classes
-    public class LevelBlockBehaviour : SerializedMonoBehaviour, ILevelBlockInstance {
+    public class LevelBlockBehaviour : MonoBehaviour, ILevelBlockInstance {
         [SerializeField]
         [DisableIf("HasLevelBlockGenerator")]
-        [DictionaryDrawerSettings(DisplayMode = DictionaryDisplayOptions.Foldout)]
-        private Dictionary<WallElement, WallElement> _doors = new Dictionary<WallElement, WallElement>();
+        private LevelBlockDoorRegistry _doorRegistry = new LevelBlockDoorRegistry();
 
         [SerializeField]
         [DisableIf("HasLevelBlockGenerator")]
-        [DictionaryDrawerSettings(DisplayMode = DictionaryDisplayOptions.Foldout)]
-        private Dictionary<WallSide, WallElement[]> _wallElements = new Dictionary<WallSide, WallElement[]>();
+        private LevelBlockSideRegistry _sideRegistry = new LevelBlockSideRegistry();
 
         private string InfoMessage {
             get {
                 if (!HasLevelBlockGenerator) {
                     return "Tip: Add a LevelBlockGeneratingBehaviour to automatically generate a room";
                 }
-                
+
                 return "This is an automatically generated class.\n" +
-                       "Use the LevelBlockGeneratingBehaviour to configure it.\n" + 
+                       "Use the LevelBlockGeneratingBehaviour to configure it.\n" +
                        "If you want to use a custom prefab, remove the LevelBlockGeneratingBehaviour component.";
             }
         }
-        
+
         [BoxGroup("$InfoMessage")]
         [HideIf("HasLevelBlockGenerator")]
         public GameObject doorPrefab;
+
         private IPrefabReference DoorPrefabReference {
             get {
                 return new GameObjectPrefabReference(doorPrefab);
@@ -43,19 +40,22 @@ namespace EvokeGames.Game.Levels.Implementations {
 
         public int NumDoors {
             get {
-                return _doors.Count;
+                return _doorRegistry.doors.Count;
             }
         }
 
         public IEnumerable<WallElement> Doors {
             get {
-                return _doors.Values;
+                foreach (var blockDoor in _doorRegistry.doors) {
+                    yield return blockDoor.doorWallElement;
+                }
             }
         }
 
         [BoxGroup("$InfoMessage")]
         [HideIf("HasLevelBlockGenerator")]
         public int numTilesWidth;
+
         public int NumTilesWidth {
             get {
                 return numTilesWidth;
@@ -65,6 +65,7 @@ namespace EvokeGames.Game.Levels.Implementations {
         [BoxGroup("$InfoMessage")]
         [HideIf("HasLevelBlockGenerator")]
         public int numTilesHeight;
+
         public int NumTilesHeight {
             get {
                 return numTilesHeight;
@@ -74,21 +75,23 @@ namespace EvokeGames.Game.Levels.Implementations {
         [BoxGroup("$InfoMessage")]
         [HideIf("HasLevelBlockGenerator")]
         public int tileWidthSize;
+
         public int TileWidthSize {
             get {
                 return tileWidthSize;
             }
         }
-        
+
         [BoxGroup("$InfoMessage")]
         [HideIf("HasLevelBlockGenerator")]
         public int tileHeightSize;
+
         public int TileHeightSize {
             get {
                 return tileHeightSize;
             }
         }
-        
+
         // This is getting messy. Only used by protoype generator
         [HideInInspector]
         public Transform wallRoot;
@@ -135,20 +138,21 @@ namespace EvokeGames.Game.Levels.Implementations {
                 yPosition = -(tileHeightSize / 2.0f);
                 xPosition = tileIndex * tileWidthSize;
             }
-			
+
             Vector3 position = new Vector3(zeroX + xPosition, 0, zeroY + yPosition);
             Vector3 rotationEuler = new Vector3(0, angle, 0);
-            return new TransformData(position, Quaternion.Euler(rotationEuler)); 
+            return new TransformData(position, Quaternion.Euler(rotationEuler));
         }
 
         // TODO: Pass parent?
         public WallElement MakeDoor(WallSide side, int tileIndex, WallElement doorFromOtherBlock) {
             GameObject instantiatedDoor = DoorPrefabReference.Instantiate();
-            WallElement wallElement = new WallElement(tileIndex, side, WallElementType.Door, instantiatedDoor.transform);
+            WallElement wallElement =
+                new WallElement(tileIndex, side, WallElementType.Door, instantiatedDoor.transform);
             if (!AddDoor(wallElement)) {
                 // TODO: Pooling
                 if (Application.isPlaying) {
-                    Object.Destroy(instantiatedDoor);
+                    Destroy(instantiatedDoor);
                 } else {
                     DestroyImmediate(instantiatedDoor);
                 }
@@ -165,27 +169,27 @@ namespace EvokeGames.Game.Levels.Implementations {
 
         public void BlockDoor(WallElement door) {
             door.transform.gameObject.SetActive(true);
-            _doors.Remove(door);
-            
+            _doorRegistry.Remove(door);
+
             // TODO: Pooling
             if (Application.isPlaying) {
-                Object.Destroy(door.transform.gameObject);
+                Destroy(door.transform.gameObject);
             } else {
                 DestroyImmediate(door.transform.gameObject);
             }
         }
 
         private WallElement GetDoor(WallSide side, int tileIndex) {
-            if (!_doors.ContainsKey(_wallElements[side][tileIndex])) {
+            if (!_doorRegistry.ContainsKey(_sideRegistry[side].wallElements[tileIndex])) {
                 return WallElement.Empty;
             }
 
-            return _doors[_wallElements[side][tileIndex]];
+            return _doorRegistry[_sideRegistry[side].wallElements[tileIndex]];
         }
 
         public void Destroy() {
             if (Application.isPlaying) {
-                GameObject.Destroy(gameObject);
+                Destroy(gameObject);
             } else {
                 DestroyImmediate(gameObject);
             }
@@ -193,35 +197,38 @@ namespace EvokeGames.Game.Levels.Implementations {
 
         // The methods below will be used when generating this behaviour. Not exposed in the interface
         // TODO: LevelGeneratingInterface
+
         #region Editor / Internal Methods
+
         /// <summary>
         /// Specifies that an existing transform will be used as a door in the given WallElement space
         /// </summary>
         /// <param name="door"></param>
         /// <returns></returns>
         public bool AddDoor(WallElement door) {
-            if (_doors.ContainsKey(_wallElements[door.side][door.tileIndex])) {
+            if (_doorRegistry.ContainsKey(_sideRegistry[door.side].wallElements[door.tileIndex])) {
                 EvokeDebug.Log("Door already present: {0}, {1}", door.side.ToString(), door.tileIndex);
                 return false;
             }
 
-            if (door.tileIndex >= _wallElements[door.side].Length) {
+            if (door.tileIndex >= _sideRegistry[door.side].wallElements.Length) {
                 EvokeDebug.LogError("Door is out of bounds: {0}, {1}", door.side.ToString(), door.tileIndex);
                 return false;
             }
 
-            if (_wallElements[door.side][door.tileIndex].type == WallElementType.Door) {
+            if (_sideRegistry[door.side].wallElements[door.tileIndex].type == WallElementType.Door) {
                 EvokeDebug.LogError("Wall tile already contains door: {0}, {1}", door.side.ToString(), door.tileIndex);
                 return false;
             }
 
             // TODO: Pooling
             if (Application.isPlaying) {
-                Object.Destroy(_wallElements[door.side][door.tileIndex].transform.gameObject);
+                Destroy(_sideRegistry[door.side].wallElements[door.tileIndex].transform.gameObject);
             } else {
-                DestroyImmediate(_wallElements[door.side][door.tileIndex].transform.gameObject);
+                DestroyImmediate(_sideRegistry[door.side].wallElements[door.tileIndex].transform.gameObject);
             }
-            _doors[_wallElements[door.side][door.tileIndex]] = door;
+
+            _doorRegistry[_sideRegistry[door.side].wallElements[door.tileIndex]] = door;
             return true;
         }
 
@@ -230,29 +237,32 @@ namespace EvokeGames.Game.Levels.Implementations {
         /// </summary>
         /// <param name="wallTile"></param>
         public void SetWallTile(WallElement wallTile) {
-            if (!_wallElements.ContainsKey(wallTile.side)) {
-                int size = wallTile.side == WallSide.Bottom || 
-                           wallTile.side == WallSide.Top ? numTilesWidth : numTilesHeight;
-                
-                _wallElements[wallTile.side] = new WallElement[size];
+            if (!_sideRegistry.ContainsKey(wallTile.side)) {
+                int size = wallTile.side == WallSide.Bottom ||
+                           wallTile.side == WallSide.Top
+                    ? numTilesWidth
+                    : numTilesHeight;
+
+                _sideRegistry[wallTile.side] = new LevelBlockSide(size, wallTile.side);
             }
-            
-            if (wallTile.tileIndex >= _wallElements[wallTile.side].Length) {
+
+            if (wallTile.tileIndex >= _sideRegistry[wallTile.side].wallElements.Length) {
                 EvokeDebug.LogError("Tile is out of bounds: {0}, {1}", wallTile.side.ToString(), wallTile.tileIndex);
                 return;
             }
 
-            if (_wallElements[wallTile.side][wallTile.tileIndex] != null) {
-                EvokeDebug.LogError("Wall tile already contains an element: {0}, {1}, {2}", 
-                    wallTile.side.ToString(), 
-                    wallTile.tileIndex, 
-                    wallTile.type.ToString());
-                
+            if (_sideRegistry[wallTile.side].wallElements[wallTile.tileIndex] != null) {
+                EvokeDebug.LogError("Wall tile already contains an element: {0}, {1}, {2}",
+                                    wallTile.side.ToString(),
+                                    wallTile.tileIndex,
+                                    wallTile.type.ToString());
+
                 return;
             }
-            
-            _wallElements[wallTile.side][wallTile.tileIndex] = wallTile;
+
+            _sideRegistry[wallTile.side].wallElements[wallTile.tileIndex] = wallTile;
         }
+
         #endregion
     }
 }

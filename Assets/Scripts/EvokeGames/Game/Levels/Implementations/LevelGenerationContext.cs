@@ -1,6 +1,4 @@
-﻿using UnityEngine;
-
-namespace EvokeGames.Game.Levels {
+﻿namespace EvokeGames.Game.Levels.Implementations {
     public class LevelGenerationContext {
         public int numBlocksSpawned = 0;
         public bool hasSpawnedExit = false;
