@@ -1,4 +1,5 @@
 ﻿
+using System;
 using UnityEngine;
 
 namespace EvokeGames.Game.Levels {
@@ -8,7 +9,7 @@ namespace EvokeGames.Game.Levels {
         Tile
     }
     
-    [SerializeField]
+    [Serializable]
     public class WallElement {
         public readonly WallElementType type;
         public readonly Transform transform;
