@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05ab7963278941f8aad776979099f7f1, type: 3}
+  m_Name: SerializedLevelGenerationData
+  m_EditorClassIdentifier: 
+  minNumberOfBlocksToSpawn: 5
+  maxNumberOfBlocksToSpawn: 5
+  levelBlockPool:
+  - {fileID: 1714570440019182, guid: 553e68a2929424970bcf730c1d05f69a, type: 3}
+  - {fileID: 1316181131993714, guid: eb6aeed32fe154a639bdcc2290ba8fc4, type: 3}
+  - {fileID: 1565966061281712, guid: ff41a683429f44e59bf7ec5c16865a30, type: 3}
+  - {fileID: 1886253770033826, guid: c48858554ff3343df901efda51ffd04d, type: 3}
+  exitPrefab: {fileID: 1886253770033826, guid: c48858554ff3343df901efda51ffd04d, type: 3}
