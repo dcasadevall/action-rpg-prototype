@@ -11,6 +11,7 @@ namespace EvokeGames.Game.Levels.Implementations {
         private readonly ILevelGrid _levelGrid;
         private readonly ILevelGenerationData _levelGenerationData;
         private Transform _rootTransform;
+        private Transform _currentLeaf;
 
         public LevelGenerator(ILevelGrid levelGrid,
                               ILevelGenerationData levelGenerationData,
@@ -20,18 +21,21 @@ namespace EvokeGames.Game.Levels.Implementations {
             _levelGenerationData = levelGenerationData;
         }
 
-        public void GenerateLevel() {
-            ILevelBlockInstance startingBlock =
-                new LevelBlockBuilder(_randomProvider, _levelGenerationData.StartingBlockPrefab)
-                    .WithRootTransform(_rootTransform)
-                    .Build();
+        public void GenerateLevel(Transform root) {
+            _rootTransform = root;
+            _currentLeaf = root;
+            ILevelBlockInstance startingBlock = InstantiateBlockWithoutDoors(_levelGenerationData.StartingBlockPrefab);
             using (var enumerator = GenerateLevelEnumerator(startingBlock).GetEnumerator()) {
                 do { } while (enumerator.MoveNext());
             }
         }
 
+        // This is exposed for prototyping (not exposed in interface)
+        // We allow the caller to provide us with an already instantiated starting block
+        // Also used internally for generating each step
         public IEnumerable<ILevelBlockInstance> GenerateLevelEnumerator(ILevelBlockInstance startingBlock) {
-            _rootTransform = startingBlock.Transform.parent;
+            _rootTransform = _rootTransform != null ? _rootTransform : startingBlock.Transform.parent;
+            _currentLeaf = startingBlock.Transform.parent;
             _levelGrid.RegisterBlockInstance(startingBlock);
 
             LevelGenerationContext levelGenerationContext = new LevelGenerationContext();
@@ -63,8 +67,18 @@ namespace EvokeGames.Game.Levels.Implementations {
             }
         }
 
-        public void ClearLevel() {
+        public void ClearLevel(Transform root) {
+            // Clear InMemory Grid
             _levelGrid.Clear();
+
+            // Clear instantiated blocks
+            for (int i = 0; i < root.childCount; i++) {
+                if (Application.isPlaying) {
+                    Object.Destroy(root.GetChild(i).gameObject);
+                } else {
+                    Object.DestroyImmediate(root.GetChild(i).gameObject);
+                }
+            }
         }
 
         private WallElement[] AddRandomDoorNumber(ILevelBlockInstance levelBlockInstance,
@@ -170,11 +184,16 @@ namespace EvokeGames.Game.Levels.Implementations {
             return _levelGenerationData.LevelBlockPool[randomIndex];
         }
 
+        private ILevelBlockInstance InstantiateBlockWithoutDoors(IPrefabReference levelBlockPrefab) {
+            return new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
+                   .WithRootTransform(_currentLeaf).Build();
+        }
+
         private ILevelBlockInstance InstantiateLevelBlockConnectingDoor(IPrefabReference levelBlockPrefab,
                                                                         ILevelBlockInstance parentBlock,
                                                                         WallElement door) {
             return new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
-                   .WithRootTransform(_rootTransform)
+                   .WithRootTransform(_currentLeaf)
                    .WithConnectedBlock(parentBlock, door)
                    .Build();
         }

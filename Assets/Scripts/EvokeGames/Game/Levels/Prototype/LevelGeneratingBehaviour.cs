@@ -19,34 +19,57 @@ namespace EvokeGames.Game.Levels.Prototype {
 
         [SerializeField]
         [Required]
-        private LevelBlockBehaviour _startingBlock;
-
-        [SerializeField]
-        [Required]
         private SerializedLevelGenerationData _levelGenerationData;
 
+        private ILevelBlockInstance _startingBlock;
         private IEnumerator<ILevelBlockInstance> _enumerator;
-        private ILevelGenerator _levelGenerator;
+        private IRandomProvider randomProvider = new UniformlyDistributedRandomProvider();
 
-        private void Awake() {
-            // TODO: Figure out how to inject this so it is usable in editor.
-            _levelGenerator = new LevelGenerator(new LevelGrid(_debugGrid),
-                                                 _levelGenerationData,
-                                                 new UniformlyDistributedRandomProvider());
+        // TODO: We should be able to do this with D.I.
+        // The problem right now is there are methods called in-editor.
+        private LevelGenerator _levelGenerator;
+
+        private LevelGenerator LevelGenerator {
+            get {
+                if (_levelGenerator == null) {
+                    _levelGenerator = new LevelGenerator(new LevelGrid(_debugGrid),
+                                                         _levelGenerationData,
+                                                         randomProvider);
+                }
+
+                return _levelGenerator;
+            }
         }
 
+        // When starting the game, spawn the level.
         private void Start() {
-            using (var enumerator = _levelGenerator.GenerateLevelEnumerator(_startingBlock).GetEnumerator()) {
-                do { } while (enumerator.MoveNext());
+            if (!Application.isPlaying) {
+                return;
+            }
+            
+            GenerateLevel();
+        }
+
+        // In Editor only, we generate the starting block if it does not yet exist.
+        private void Update() {
+            if (Application.isPlaying) {
+                return;
+            }
+            
+            if (transform.childCount == 0) {
+                _startingBlock = new LevelBlockBuilder(randomProvider,
+                                                       _levelGenerationData.StartingBlockPrefab)
+                                 .WithRootTransform(transform).Build();
             }
         }
 
         [ButtonGroup("Level Generation")]
         [Button("Generate Step", ButtonSizes.Medium)]
+        [DisableInPlayMode]
         private void GenerateStep() {
             if (_enumerator == null) {
-                _enumerator = _levelGenerator
-                              .GenerateLevelEnumerator(_startingBlock.GetComponent<ILevelBlockInstance>())
+                _enumerator = LevelGenerator
+                              .GenerateLevelEnumerator(_startingBlock)
                               .GetEnumerator();
             }
 
@@ -55,31 +78,18 @@ namespace EvokeGames.Game.Levels.Prototype {
 
         [ButtonGroup("Level Generation")]
         [Button("Generate Level", ButtonSizes.Medium)]
+        [DisableInPlayMode]
         private void GenerateLevel() {
             ClearLevel();
-            _levelGenerator.GenerateLevel();
+            LevelGenerator.GenerateLevel(transform);
             _enumerator = null;
         }
 
         [ButtonGroup("Level Generation")]
         [Button("Clear Level", ButtonSizes.Medium)]
+        [DisableInPlayMode]
         private void ClearLevel() {
-            _levelGenerator.ClearLevel();
-
-            for (int i = _startingBlock.transform.parent.childCount - 1; i >= 0; i--) {
-                Transform block = _startingBlock.transform.parent.GetChild(i);
-                if (block == _startingBlock.transform) {
-                    continue;
-                }
-
-                DestroyImmediate(block.gameObject);
-            }
-
-            GameObject startingBlockObject = _startingBlock.gameObject;
-            _startingBlock.GetComponent<LevelBlockGeneratingBehaviour>().Generate();
-
-            // We need to do this because "Generate" destroys / adds behaviour.
-            _startingBlock = startingBlockObject.GetComponent<LevelBlockBehaviour>();
+            LevelGenerator.ClearLevel(transform);
             _enumerator = null;
         }
     }
