@@ -19,6 +19,6 @@ MonoBehaviour:
   - {fileID: 1316181131993714, guid: eb6aeed32fe154a639bdcc2290ba8fc4, type: 3}
   - {fileID: 1565966061281712, guid: ff41a683429f44e59bf7ec5c16865a30, type: 3}
   - {fileID: 1886253770033826, guid: c48858554ff3343df901efda51ffd04d, type: 3}
-  startPrefab: {fileID: 1316181131993714, guid: eb6aeed32fe154a639bdcc2290ba8fc4,
+  startPrefab: {fileID: 6052926908793532190, guid: 6342bc114f90744fbb2258ef42f70802,
     type: 3}
   exitPrefab: {fileID: 1886253770033826, guid: c48858554ff3343df901efda51ffd04d, type: 3}

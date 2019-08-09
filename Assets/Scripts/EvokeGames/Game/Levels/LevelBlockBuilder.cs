@@ -34,6 +34,7 @@ namespace EvokeGames.Game.Levels {
             GameObject levelBlock = _levelBlockPrefab.Instantiate();
             ILevelBlockInstance levelBlockInstance = levelBlock.GetComponent<ILevelBlockInstance>();
             levelBlock.transform.SetParent(_rootTransform, worldPositionStays: false);
+            levelBlockInstance.HandleSpawn();
 
             if (_connectedBlock != null) {
                 ConnectToAdjacentBlock(_connectedBlock, levelBlockInstance);

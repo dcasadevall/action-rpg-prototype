@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using EvokeGames.Debug;
+using EvokeGames.Game.Levels.Layout;
 using EvokeGames.Game.Levels.Prototype;
 using EvokeGames.Game.Utils;
 using EvokeGames.Math;
@@ -186,6 +187,10 @@ namespace EvokeGames.Game.Levels.Implementations {
             }
 
             return _doorRegistry[_sideRegistry[side].wallElements[tileIndex]];
+        }
+
+        public void HandleSpawn() {
+            GetComponent<LayoutSpawner>()?.SpawnLayout(transform);
         }
 
         public void Destroy() {

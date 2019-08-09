@@ -45,6 +45,17 @@ namespace EvokeGames.Game.Levels.Implementations {
                         gridElement.transform.position = new Vector3(xPos, 30, yPos);
                         gridElement.name = string.Format("Grid: {0}, {1}", xPos, yPos);
                         gridElement.transform.SetParent(gridDebugRoot);
+                    } else {
+                        Transform gridDebugRoot = blockInstance.Transform.parent.Find("Grid");
+                        if (gridDebugRoot != null) {
+                            for (int i = 0; i < gridDebugRoot.childCount; i++) {
+                                if (Application.isPlaying) {
+                                    Object.Destroy(gridDebugRoot.GetChild(i).gameObject);
+                                } else {
+                                    Object.DestroyImmediate(gridDebugRoot.GetChild(i).gameObject);
+                                }
+                            }
+                        }
                     }
                 }
             }

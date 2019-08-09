@@ -17,6 +17,9 @@ namespace EvokeGames.Game.Levels {
         TransformData TransformDataForWallElement(WallSide side, int tileIndex);
         WallElement MakeDoor(WallSide side, int tileIndex, WallElement doorFromOtherBlock);
         void BlockDoor(WallElement door);
+        
+        // TODO: Use factory methods with zenject
+        void HandleSpawn();
         void Destroy();
     }
 
