@@ -1,8 +1,10 @@
 ﻿using System.Collections.Generic;
+using EvokeGames.Debug;
 using EvokeGames.Game.Levels.Implementations;
 using EvokeGames.Game.Levels.Serialized;
 using EvokeGames.Math.Random;
 using Sirenix.OdinInspector;
+using UnityEditor.Experimental.SceneManagement;
 using UnityEngine;
 using Zenject;
 
@@ -46,7 +48,7 @@ namespace EvokeGames.Game.Levels.Prototype {
             if (!Application.isPlaying) {
                 return;
             }
-            
+
             GenerateLevel();
         }
 
@@ -55,8 +57,14 @@ namespace EvokeGames.Game.Levels.Prototype {
             if (Application.isPlaying) {
                 return;
             }
-            
+
+            // Don't create test block if in prefab editor mode.
+            if (PrefabStageUtility.GetCurrentPrefabStage() != null) {
+                return;
+            }
+
             if (transform.childCount == 0) {
+                EvokeDebug.LogFeature(LoggedFeature.Editor, "Generating Starting block");
                 _startingBlock = new LevelBlockBuilder(randomProvider,
                                                        _levelGenerationData.StartingBlockPrefab)
                                  .WithRootTransform(transform).Build();

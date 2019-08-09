@@ -8,14 +8,14 @@ A topdown office crawler hack and slash
 
 Drag the LevelRoot prefab to your scene. 
 
-If using nested prefabs, YOU MUST UNPACK THE PREFAB. Right click on the level root prefab
-imported in your scene then click "Unpack Prefab Completely".
-
 You can assign different level generation data if you wish.
 The level will be generated when you play the scene.
 
 In the editor, click "generate level" to test a full level generation.
 "Generate Step" generates 1 block of the level at a time.
+
+The "Starting block" Will always be generated for you in editor mode, when using the LevelGeneratingBehaviour.
+This is to facilitate testing. Don't need to modify the LevelRoot even though it shows out of sync.
 
 ## How do I generate a level block?
 
