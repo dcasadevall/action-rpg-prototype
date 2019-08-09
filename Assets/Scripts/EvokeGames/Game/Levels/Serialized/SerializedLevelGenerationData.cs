@@ -29,6 +29,13 @@ namespace EvokeGames.Game.Levels.Serialized {
             }
         }
 
+        public GameObject startPrefab;
+        public IPrefabReference StartingBlockPrefab {
+            get {
+                return new GameObjectPrefabReference(startPrefab);
+            }
+        }
+
         public GameObject exitPrefab;
         public IPrefabReference ExitPrefab {
             get {

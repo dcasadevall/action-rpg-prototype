@@ -5,6 +5,7 @@ using EvokeGames.Game.Utils;
 using EvokeGames.Math;
 using Sirenix.OdinInspector;
 using UnityEngine;
+using Zenject;
 
 namespace EvokeGames.Game.Levels.Implementations {
     public class LevelBlockBehaviour : MonoBehaviour, ILevelBlockInstance {

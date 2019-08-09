@@ -13,7 +13,17 @@ namespace EvokeGames.Game.Levels {
         /// </summary>
         int MaxNumberOfBlocksToSpawn { get; }
         
+        /// <summary>
+        /// Pool used to pick blocks in this level.
+        /// </summary>
         IPrefabReference[] LevelBlockPool { get; }
+        /// <summary>
+        /// Prefab used as a starting block. It must contain a <see cref="ILevelBlockInstance"/> component.
+        /// </summary>
+        IPrefabReference StartingBlockPrefab { get; }
+        /// <summary>
+        /// Prefab used as an exit block. It must contain a <see cref="ILevelBlockInstance"/> component.
+        /// </summary>
         IPrefabReference ExitPrefab { get; }
     }
 }

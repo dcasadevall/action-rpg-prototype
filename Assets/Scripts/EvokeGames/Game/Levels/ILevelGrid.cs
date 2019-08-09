@@ -1,6 +1,5 @@
-﻿using EvokeGames.Game.Levels;
-
-namespace DefaultNamespace {
+﻿
+namespace EvokeGames.Game.Levels {
     public interface ILevelGrid {
         bool RegisterBlockInstance(ILevelBlockInstance blockInstance);
         void Clear();

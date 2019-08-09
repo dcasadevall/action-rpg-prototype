@@ -9,44 +9,58 @@ namespace EvokeGames.Game.Levels.Implementations {
     public class LevelGenerator : ILevelGenerator {
         private readonly IRandomProvider _randomProvider;
         private readonly ILevelGrid _levelGrid;
+        private readonly ILevelGenerationData _levelGenerationData;
         private Transform _rootTransform;
 
-        public LevelGenerator(ILevelGrid levelGrid, IRandomProvider randomProvider) {
+        public LevelGenerator(ILevelGrid levelGrid,
+                              ILevelGenerationData levelGenerationData,
+                              IRandomProvider randomProvider) {
             _randomProvider = randomProvider;
             _levelGrid = levelGrid;
+            _levelGenerationData = levelGenerationData;
         }
-        
-        public IEnumerable<ILevelBlockInstance> GenerateLevelEnumerator(ILevelBlockInstance startingBlock,
-                                                                        ILevelGenerationData levelGenerationData) {
+
+        public void GenerateLevel() {
+            ILevelBlockInstance startingBlock =
+                new LevelBlockBuilder(_randomProvider, _levelGenerationData.StartingBlockPrefab)
+                    .WithRootTransform(_rootTransform)
+                    .Build();
+            using (var enumerator = GenerateLevelEnumerator(startingBlock).GetEnumerator()) {
+                do { } while (enumerator.MoveNext());
+            }
+        }
+
+        public IEnumerable<ILevelBlockInstance> GenerateLevelEnumerator(ILevelBlockInstance startingBlock) {
             _rootTransform = startingBlock.Transform.parent;
             _levelGrid.RegisterBlockInstance(startingBlock);
-            
+
             LevelGenerationContext levelGenerationContext = new LevelGenerationContext();
-            
-            Queue<ILevelBlockInstance> queue = new Queue<ILevelBlockInstance>(); 
+
+            Queue<ILevelBlockInstance> queue = new Queue<ILevelBlockInstance>();
             queue.Enqueue(startingBlock);
             while (queue.Count > 0) {
                 ILevelBlockInstance levelBlock = queue.Dequeue();
-                
+
                 // Add a random amount of doors to the block.
                 // Iterate through these doors, connecting blocks to them.
                 WallElement[] generatedDoors = AddRandomDoorNumber(levelBlock, levelGenerationContext);
                 foreach (WallElement door in generatedDoors) {
-                    ILevelBlockInstance connectedBlock = InstantiateBlock(levelBlock, door, levelGenerationData, levelGenerationContext);
+                    ILevelBlockInstance connectedBlock =
+                        InstantiateBlock(levelBlock, door, levelGenerationContext);
                     if (connectedBlock == null) {
                         // Invalid block. Skip this door:
                         levelBlock.BlockDoor(door);
                         yield return null;
                         continue;
                     }
-                    
+
                     connectedBlock.Transform.name += string.Format(" {0}", levelGenerationContext.numBlocksSpawned);
                     levelGenerationContext.numBlocksSpawned++;
-                    
+
                     queue.Enqueue(connectedBlock);
                     yield return connectedBlock;
                 }
-            } 
+            }
         }
 
         public void ClearLevel() {
@@ -68,7 +82,7 @@ namespace EvokeGames.Game.Levels.Implementations {
 
             int numDoorsToAdd = _randomProvider.GetRandomIntegerInRange(1, wallSidesWithoutDoors.Count + 1);
             WallElement[] addedDoors = new WallElement[numDoorsToAdd];
-            
+
             // Shuffle the doors to randomize them:
             for (int i = 0; i < wallSidesWithoutDoors.Count - 1; i++) {
                 int swappedIndex = _randomProvider.GetRandomIntegerInRange(i, wallSidesWithoutDoors.Count);
@@ -76,7 +90,7 @@ namespace EvokeGames.Game.Levels.Implementations {
                 wallSidesWithoutDoors[i] = wallSidesWithoutDoors[swappedIndex];
                 wallSidesWithoutDoors[swappedIndex] = tmp;
             }
-            
+
             for (int i = 0; i < numDoorsToAdd; i++) {
                 WallSide chosenSide = wallSidesWithoutDoors[i];
                 int numTiles = chosenSide == WallSide.Left || chosenSide == WallSide.Right
@@ -91,6 +105,7 @@ namespace EvokeGames.Game.Levels.Implementations {
                 } else {
                     chosenTile = numTiles / 2;
                 }
+
                 WallElement door = levelBlockInstance.MakeDoor(chosenSide, chosenTile, WallElement.Empty);
                 addedDoors[i] = door;
             }
@@ -98,67 +113,70 @@ namespace EvokeGames.Game.Levels.Implementations {
             return addedDoors;
         }
 
-        private ILevelBlockInstance InstantiateBlock(ILevelBlockInstance parentBlock, 
-                                                     WallElement parentDoor, 
-                                                     ILevelGenerationData levelGenerationData, 
+        private ILevelBlockInstance InstantiateBlock(ILevelBlockInstance parentBlock,
+                                                     WallElement parentDoor,
                                                      LevelGenerationContext context) {
-            if (context.numBlocksSpawned >= levelGenerationData.MinNumberOfBlocksToSpawn) {
-                int numBlocks = Mathf.Max(0, levelGenerationData.MaxNumberOfBlocksToSpawn - context.numBlocksSpawned);
+            if (context.numBlocksSpawned >= _levelGenerationData.MinNumberOfBlocksToSpawn) {
+                int numBlocks = Mathf.Max(0, _levelGenerationData.MaxNumberOfBlocksToSpawn - context.numBlocksSpawned);
                 if (numBlocks == 0 && !context.hasSpawnedExit) {
                     context.hasSpawnedExit = true;
-                    return InstantiateExit(parentBlock, parentDoor, levelGenerationData);
+                    return InstantiateExit(parentBlock, parentDoor, _levelGenerationData);
                 }
-                
+
                 float chance = 1 / (float) numBlocks;
                 float result = _randomProvider.GetRandomFloatInRange(0, 1);
                 if (result <= chance && !context.hasSpawnedExit) {
                     context.hasSpawnedExit = true;
-                    return InstantiateExit(parentBlock, parentDoor, levelGenerationData);
+                    return InstantiateExit(parentBlock, parentDoor, _levelGenerationData);
                 }
             }
 
             HashSet<IPrefabReference> invalidBlocks = new HashSet<IPrefabReference>();
-            IPrefabReference levelBlockData = PickRandomLevelBlockData(levelGenerationData);
-            
+            IPrefabReference levelBlockData = PickRandomLevelBlockData();
+
             // TODO: Having to instantiate a block just to get the instance data should not be necessary
-            ILevelBlockInstance levelBlockInstance = InstantiateLevelBlockConnectingDoor(levelBlockData, parentBlock, parentDoor);
+            ILevelBlockInstance levelBlockInstance =
+                InstantiateLevelBlockConnectingDoor(levelBlockData, parentBlock, parentDoor);
             while (!_levelGrid.RegisterBlockInstance(levelBlockInstance)) {
-                EvokeDebug.LogFeature(AppLoggedFeature.Level, "Regenerating invalid block placement: {0}", levelBlockInstance.Transform.gameObject.name);
+                EvokeDebug.LogFeature(AppLoggedFeature.Level,
+                                      "Regenerating invalid block placement: {0}",
+                                      levelBlockInstance.Transform.gameObject.name);
                 levelBlockInstance.Destroy();
                 invalidBlocks.Add(levelBlockData);
-                if (invalidBlocks.Count == levelGenerationData.LevelBlockPool.Length) {
+                if (invalidBlocks.Count == _levelGenerationData.LevelBlockPool.Length) {
                     levelBlockInstance = null;
                     break;
                 }
-                
-                levelBlockData = PickRandomLevelBlockData(levelGenerationData);
+
+                levelBlockData = PickRandomLevelBlockData();
                 levelBlockInstance = InstantiateLevelBlockConnectingDoor(levelBlockData, parentBlock, parentDoor);
             }
 
             return levelBlockInstance;
         }
-        
-        private ILevelBlockInstance InstantiateExit(ILevelBlockInstance parentBlock, 
-                                                    WallElement parentDoor, 
+
+        private ILevelBlockInstance InstantiateExit(ILevelBlockInstance parentBlock,
+                                                    WallElement parentDoor,
                                                     ILevelGenerationData levelGenerationData) {
-            ILevelBlockInstance exit = InstantiateLevelBlockConnectingDoor(levelGenerationData.ExitPrefab, parentBlock, parentDoor);
+            ILevelBlockInstance exit =
+                InstantiateLevelBlockConnectingDoor(levelGenerationData.ExitPrefab, parentBlock, parentDoor);
             exit.Transform.name = "Exit";
 
             return exit;
         }
 
-        private IPrefabReference PickRandomLevelBlockData(ILevelGenerationData levelGenerationData) {
-            int randomIndex = _randomProvider.GetRandomIntegerInRange(0, levelGenerationData.LevelBlockPool.Length);
-            return levelGenerationData.LevelBlockPool[randomIndex];
+        private IPrefabReference PickRandomLevelBlockData() {
+            int randomIndex = _randomProvider.GetRandomIntegerInRange(0, _levelGenerationData.LevelBlockPool.Length);
+            return _levelGenerationData.LevelBlockPool[randomIndex];
         }
 
-        private ILevelBlockInstance InstantiateLevelBlockConnectingDoor(IPrefabReference levelBlockPrefab, 
-                                                                        ILevelBlockInstance parentBlock, 
+        private ILevelBlockInstance InstantiateLevelBlockConnectingDoor(IPrefabReference levelBlockPrefab,
+                                                                        ILevelBlockInstance parentBlock,
                                                                         WallElement door) {
             return new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
-                .WithRootTransform(_rootTransform)
-                .WithConnectedBlock(parentBlock, door)
-                .Build();
+                   .WithRootTransform(_rootTransform)
+                   .WithConnectedBlock(parentBlock, door)
+                   .Build();
         }
     }
 }

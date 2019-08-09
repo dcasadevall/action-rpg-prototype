@@ -2,6 +2,7 @@
 using DefaultNamespace;
 using Sirenix.Utilities;
 using UnityEngine;
+using Zenject;
 
 namespace EvokeGames.Game.Levels.Implementations {
     /// <summary>
@@ -12,7 +13,7 @@ namespace EvokeGames.Game.Levels.Implementations {
         private HashSet<string> _tiles = new HashSet<string>();
         private readonly bool _isDebug;
 
-        public LevelGrid(bool isDebug) {
+        public LevelGrid([Inject(Id = "DebugGrid")] bool isDebug) {
             _isDebug = isDebug;
         }
         
