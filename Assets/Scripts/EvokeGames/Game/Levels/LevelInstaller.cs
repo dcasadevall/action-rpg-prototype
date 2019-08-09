@@ -16,7 +16,8 @@ namespace EvokeGames.Game.Levels {
             Container.Bind<IRandomProvider>().To<UniformlyDistributedRandomProvider>().AsSingle();
             Container.Bind<ILevelGenerator>().To<LevelGenerator>().AsSingle();
             Container.Bind<ILevelGrid>().To<LevelGrid>().AsSingle();
-            Container.Bind<bool>().WithId("DebugGrid").FromInstance(_debugGrid).AsSingle();
+            Container.Bind<bool>().WithId("DebugGrid").FromInstance(_debugGrid);
+            Container.Bind<IInitializable>().To<LevelSpawner>().AsSingle();
             
             // TODO: This will be injected from another context once we have multiple levels.
             Container.Bind<ILevelGenerationData>().To<SerializedLevelGenerationData>()
