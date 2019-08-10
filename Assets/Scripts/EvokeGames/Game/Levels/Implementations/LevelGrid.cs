@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using DefaultNamespace;
+using EvokeGames.Game.Signaling;
 using Sirenix.Utilities;
 using UnityEngine;
 using Zenject;
@@ -10,11 +11,11 @@ namespace EvokeGames.Game.Levels.Implementations {
     /// as well as equal tile sizes accross blocks.
     /// </summary>
     public class LevelGrid : ILevelGrid {
+        private readonly ISignaler _signaler;
         private HashSet<string> _tiles = new HashSet<string>();
-        private readonly bool _isDebug;
 
-        public LevelGrid([Inject(Id = "DebugGrid")] bool isDebug) {
-            _isDebug = isDebug;
+        public LevelGrid(ISignaler signaler) {
+            _signaler = signaler;
         }
         
         public bool RegisterBlockInstance(ILevelBlockInstance blockInstance) {
@@ -31,32 +32,6 @@ namespace EvokeGames.Game.Levels.Implementations {
                     }
 
                     tilesToAdd.Add(tileKey);
-                    if (_isDebug) {
-                        GameObject gridElement = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                        gridElement.transform.localScale = Vector3.right * blockInstance.TileWidthSize +
-                                                           Vector3.forward * blockInstance.TileHeightSize;
-                        gridElement.transform.localScale *= 0.95f;
-                        Transform gridDebugRoot = blockInstance.Transform.parent.Find("Grid");
-                        if (gridDebugRoot == null) {
-                            gridDebugRoot = new GameObject("Grid").transform;
-                            gridDebugRoot.transform.parent = blockInstance.Transform.parent;
-                        }
-
-                        gridElement.transform.position = new Vector3(xPos, 30, yPos);
-                        gridElement.name = string.Format("Grid: {0}, {1}", xPos, yPos);
-                        gridElement.transform.SetParent(gridDebugRoot);
-                    } else {
-                        Transform gridDebugRoot = blockInstance.Transform.parent.Find("Grid");
-                        if (gridDebugRoot != null) {
-                            for (int i = 0; i < gridDebugRoot.childCount; i++) {
-                                if (Application.isPlaying) {
-                                    Object.Destroy(gridDebugRoot.GetChild(i).gameObject);
-                                } else {
-                                    Object.DestroyImmediate(gridDebugRoot.GetChild(i).gameObject);
-                                }
-                            }
-                        }
-                    }
                 }
             }
 

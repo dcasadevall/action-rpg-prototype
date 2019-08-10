@@ -2,6 +2,7 @@
 using EvokeGames.Debug;
 using EvokeGames.Game.Levels.Implementations;
 using EvokeGames.Game.Levels.Serialized;
+using EvokeGames.Game.Signaling;
 using EvokeGames.Math.Random;
 using Sirenix.OdinInspector;
 using UnityEditor.Experimental.SceneManagement;
@@ -17,9 +18,6 @@ namespace EvokeGames.Game.Levels.Prototype {
     [ExecuteInEditMode]
     public class LevelGeneratingBehaviour : MonoBehaviour {
         [SerializeField]
-        private bool _debugGrid;
-
-        [SerializeField]
         [Required]
         private SerializedLevelGenerationData _levelGenerationData;
 
@@ -34,7 +32,7 @@ namespace EvokeGames.Game.Levels.Prototype {
         private LevelGenerator LevelGenerator {
             get {
                 if (_levelGenerator == null) {
-                    _levelGenerator = new LevelGenerator(new LevelGrid(_debugGrid),
+                    _levelGenerator = new LevelGenerator(new LevelGrid(new NoopSignaler()),
                                                          _levelGenerationData,
                                                          randomProvider);
                 }

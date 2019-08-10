@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1289165896481136921}
   - component: {fileID: 1289165896481136920}
+  - component: {fileID: 8454365710824474030}
   m_Layer: 0
   m_Name: Level Root
   m_TagString: Untagged
@@ -46,3 +47,58 @@ MonoBehaviour:
   _debugGrid: 0
   _levelGenerationData: {fileID: 11400000, guid: 5147fd751f8a0409e843ab40a1f14ed0,
     type: 2}
+--- !u!114 &8454365710824474030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1289165896481136919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78396926cbbfc4ac3b48fc5fc34a87d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  version: 1
+  data:
+    dataString: UEsDBBQAAAgIAACAn+sdS3bncwIAAFMFAAALACQAZ3JhcGgwLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQGFVG1v2jAQ/ivIn9cpINjGvm2Bsk1qi8qmfVj64WofxMKxI78UaMV/39kJJGXTJkVy9NxzL8/d2S9Malcj98YurBQ3RiD7OGDxn70ZMEi2e/DSEDwkRDpTobeSf9IbFbkZgUHLtbHVXGwwN847gtegHJLJGh+9NUEvA7ZvHQ7t+RzPwZH+OGqP9n+soLmCqkaxks/YkUeTlj2aJJomGS0j1syNUtK1RTB/qJPGHGoXSAIRhAQSldJHfolyU/oYru98t1479G1JFg4zaak3TVT22fgyRqrAbZu6nkAFPBfehLz5w3o1TOa1NdWXU9ZhFjP4UvLtPRw4ON/rZx+evS476B2oLTwq/FmivjULa4IWZPQ2RNfgcDTrhTory0vk247X1HoCT+xQ/3M4xyR+nytZPUbk7bgBVsqkdk8jFy0N5itVnFbCtREIjVX8cPgdNv3daQ3X0jpPplamjuU9mmAjlc1T06Ka4HNjNSa4VVKjBuUPSwrjLyd4YeulvbBcQ7wdbfLWdlr+C5cEd/wsuzAtza6blsNvoaqXRmq/QrC87MVzpdndoCvvgldSY6coGm6pibnRutk+9xe3VbBr4D03j3sfLM7AQ7oDVBOtiei7UkOThw5KxY1MKmLwX6Qifg+xySVQXpVgdmt0uj2vzoe4CJsgxes9Z9lwxAW8H7/7MBJTPs2uxpBl4yFyDjCcTiYTli6C1NRzUMumae2oaIN0p0XT0p/eqMHCQp0unrCwW8jnyvTGL/XarLhF1HdNhLNYtJSEHggxF5JkrtB7qdPusZeCKcO3KIpzoCI1dr73FoouSsFq+WR8RAqWp+erYEd2/A1QSwMEFAAACAgAAICf61IWcE5sAAAAdwAAAAkAJABtZXRhLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQGrVipLLSrOzM9TslIw0TPSM9JRUEovSizIKAYKGII4pZkpIHa0koGhUXJKormJmYVRimWypYGuSaKBgYlhanJyYqKhpampqVIsUH1JZUGqX2JuKkRPQGJJRlpmXkpmXrqee1FmijvIaKXYWgBQSwECLQAUAAAICAAAgJ/rHUt253MCAABTBQAACwAkAAAAAAAAAAAAAAAAAAAAZ3JhcGgwLmpzb24KACAAAAAAAAEAGAAAgD7V3rGdAQCAPtXesZ0BAIA+1d6xnQFQSwECLQAUAAAICAAAgJ/rUhZwTmwAAAB3AAAACQAkAAAAAAAAAAAAAADAAgAAbWV0YS5qc29uCgAgAAAAAAABABgAAIA+1d6xnQEAgD7V3rGdAQCAPtXesZ0BUEsFBgAAAAACAAIAuAAAAHcDAAAAAA==
+    upgradeData: 
+    file_cachedStartup: {fileID: 0}
+    data_cachedStartup: 
+    cacheStartup: 0
+  showNavGraphs: 1
+  showUnwalkableNodes: 1
+  debugMode: 0
+  debugFloor: 0
+  debugRoof: 1
+  manualDebugFloorRoof: 0
+  showSearchTree: 0
+  unwalkableNodeDebugSize: 0.3
+  logPathResults: 1
+  maxNearestNodeDistance: 100
+  scanOnStartup: 1
+  fullGetNearestSearch: 0
+  prioritizeGraphs: 0
+  prioritizeGraphsLimit: 1
+  colorSettings:
+    _SolidColor: {r: 0.11764706, g: 0.4, b: 0.7882353, a: 0.9}
+    _UnwalkableNode: {r: 1, g: 0, b: 0, a: 0.5}
+    _BoundsHandles: {r: 0.29, g: 0.454, b: 0.741, a: 0.9}
+    _ConnectionLowLerp: {r: 0, g: 1, b: 0, a: 0.5}
+    _ConnectionHighLerp: {r: 1, g: 0, b: 0, a: 0.5}
+    _MeshEdgeColor: {r: 0, g: 0, b: 0, a: 0.5}
+    _AreaColors:
+    - {r: 0, g: 0, b: 0, a: 0}
+  tagNames: []
+  heuristic: 2
+  heuristicScale: 1
+  threadCount: 1
+  maxFrameTime: 1
+  batchGraphUpdates: 0
+  graphUpdateBatchingInterval: 0.2
+  euclideanEmbedding:
+    mode: 0
+    seed: 0
+    pivotPointRoot: {fileID: 0}
+    spreadOutCount: 1
+  showGraphs: 1
