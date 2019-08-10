@@ -5,7 +5,8 @@ using Zenject;
 namespace EvokeGames.Game.Project {
     public class ProjectContextInstaller : MonoInstaller {
         public override void InstallBindings() {
-            Container.Bind<IRandomProvider>().To<UniformlyDistributedRandomProvider>();
+            SignalBusInstaller.Install(Container);
+            Container.Bind<IRandomProvider>().To<UniformlyDistributedRandomProvider>().AsSingle();
             Container.Bind<ISignaler>().To<ZenjectSignaler>().AsSingle();
         }
     }

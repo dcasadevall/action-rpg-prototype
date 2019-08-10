@@ -41,18 +41,10 @@ namespace EvokeGames.Game.Levels.Prototype {
             }
         }
 
-        // When starting the game, spawn the level.
-        private void Start() {
-            if (!Application.isPlaying) {
-                return;
-            }
-
-            GenerateLevel();
-        }
-
         // In Editor only, we generate the starting block if it does not yet exist.
         private void Update() {
             if (Application.isPlaying) {
+                Destroy(gameObject);
                 return;
             }
 
