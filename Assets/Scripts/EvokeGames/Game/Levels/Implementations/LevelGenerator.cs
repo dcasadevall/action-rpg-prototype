@@ -28,11 +28,20 @@ namespace EvokeGames.Game.Levels.Implementations {
         public void GenerateLevel(Transform root) {
             _rootTransform = root;
             _currentLeaf = root;
+
+            // Signal Begin
             _signaler.FireSignal(new WillGenerateLevelSignal(root));
+
+            // Instantiate starting block. Fire signal.
             ILevelBlockInstance startingBlock = InstantiateBlockWithoutDoors(_levelGenerationData.StartingBlockPrefab);
+            _signaler.FireSignal(new BlockRegisteredSignal(startingBlock));
+
+            // Instantiate the rest of the level
             using (var enumerator = GenerateLevelEnumerator(startingBlock).GetEnumerator()) {
                 do { } while (enumerator.MoveNext());
             }
+
+            // Signal Done
             _signaler.FireSignal(new DidGenerateLevelSignal());
         }
 
@@ -66,6 +75,7 @@ namespace EvokeGames.Game.Levels.Implementations {
 
                     connectedBlock.Transform.name += string.Format(" {0}", levelGenerationContext.numBlocksSpawned);
                     levelGenerationContext.numBlocksSpawned++;
+                    _signaler.FireSignal(new BlockRegisteredSignal(connectedBlock));
 
                     queue.Enqueue(connectedBlock);
                     yield return connectedBlock;
@@ -191,23 +201,17 @@ namespace EvokeGames.Game.Levels.Implementations {
         }
 
         private ILevelBlockInstance InstantiateBlockWithoutDoors(IPrefabReference levelBlockPrefab) {
-            ILevelBlockInstance levelBlockInstance = new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
-                                                     .WithRootTransform(_currentLeaf).Build();
-
-            _signaler.FireSignal(new BlockRegisteredSignal(levelBlockInstance));
-            return levelBlockInstance;
+            return new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
+                   .WithRootTransform(_currentLeaf).Build();
         }
 
         private ILevelBlockInstance InstantiateLevelBlockConnectingDoor(IPrefabReference levelBlockPrefab,
                                                                         ILevelBlockInstance parentBlock,
                                                                         WallElement door) {
-            ILevelBlockInstance levelBlockInstance = new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
-                                                     .WithRootTransform(_currentLeaf)
-                                                     .WithConnectedBlock(parentBlock, door)
-                                                     .Build();
-
-            _signaler.FireSignal(new BlockRegisteredSignal(levelBlockInstance));
-            return levelBlockInstance;
+            return new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
+                   .WithRootTransform(_currentLeaf)
+                   .WithConnectedBlock(parentBlock, door)
+                   .Build();
         }
     }
 }
