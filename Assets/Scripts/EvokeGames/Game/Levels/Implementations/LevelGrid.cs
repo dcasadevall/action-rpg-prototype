@@ -17,10 +17,12 @@ namespace EvokeGames.Game.Levels.Implementations {
         public LevelGrid(ISignaler signaler) {
             _signaler = signaler;
         }
-        
+
         public bool RegisterBlockInstance(ILevelBlockInstance blockInstance) {
-            float xOffset = blockInstance.Transform.position.x - blockInstance.NumTilesWidth * blockInstance.TileWidthSize / 2.0f;
-            float yOffset = blockInstance.Transform.position.z - blockInstance.NumTilesHeight * blockInstance.TileHeightSize / 2.0f;
+            float xOffset = blockInstance.Transform.position.x -
+                            blockInstance.NumTilesWidth * blockInstance.TileWidthSize / 2.0f;
+            float yOffset = blockInstance.Transform.position.z -
+                            blockInstance.NumTilesHeight * blockInstance.TileHeightSize / 2.0f;
             List<string> tilesToAdd = new List<string>();
             for (int y = 0; y < blockInstance.NumTilesHeight; y++) {
                 for (int x = 0; x < blockInstance.NumTilesWidth; x++) {
@@ -31,6 +33,9 @@ namespace EvokeGames.Game.Levels.Implementations {
                         return false;
                     }
 
+                    _signaler.FireSignal(new TileRegisteredSignal(new Vector2(xPos, yPos),
+                                                                  blockInstance.TileWidthSize,
+                                                                  blockInstance.TileHeightSize));
                     tilesToAdd.Add(tileKey);
                 }
             }
