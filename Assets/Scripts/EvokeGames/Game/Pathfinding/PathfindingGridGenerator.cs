@@ -14,8 +14,13 @@ namespace EvokeGames.Game.Pathfinding {
             graph.collision.heightCheck = false;
         }
 
-        public void HandleLevelGenerated(LevelGeneratedSignal signal) {
+        public void HandleWillGenerateLevel(WillGenerateLevelSignal signal) {
             AstarPath.active = signal.root.gameObject.AddComponent<AstarPath>();
+            AstarPath.active.scanOnStartup = false;
+        }
+
+        public void HandleDidGenerateLevel(DidGenerateLevelSignal signal) {
+            AstarPath.active.Scan();
         }
     }
 }

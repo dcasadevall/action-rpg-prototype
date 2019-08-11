@@ -28,11 +28,12 @@ namespace EvokeGames.Game.Levels.Implementations {
         public void GenerateLevel(Transform root) {
             _rootTransform = root;
             _currentLeaf = root;
-            _signaler.FireSignal(new LevelGeneratedSignal(root));
+            _signaler.FireSignal(new WillGenerateLevelSignal(root));
             ILevelBlockInstance startingBlock = InstantiateBlockWithoutDoors(_levelGenerationData.StartingBlockPrefab);
             using (var enumerator = GenerateLevelEnumerator(startingBlock).GetEnumerator()) {
                 do { } while (enumerator.MoveNext());
             }
+            _signaler.FireSignal(new DidGenerateLevelSignal());
         }
 
         // This is exposed for prototyping (not exposed in interface)

@@ -15,7 +15,8 @@ namespace EvokeGames.Game.Levels {
             // Signals
             Container.DeclareSignal<BlockRegisteredSignal>().OptionalSubscriber();
             Container.DeclareSignal<TileRegisteredSignal>().OptionalSubscriber();
-            Container.DeclareSignal<LevelGeneratedSignal>().OptionalSubscriber();
+            Container.DeclareSignal<WillGenerateLevelSignal>().OptionalSubscriber();
+            Container.DeclareSignal<DidGenerateLevelSignal>().OptionalSubscriber();
             
             Container.Bind<ISignaler>().To<ZenjectSignaler>().AsSingle();
             Container.Bind<ILevelGenerator>().To<LevelGenerator>().AsSingle();

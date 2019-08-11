@@ -2,10 +2,10 @@
 using UnityEngine;
 
 namespace EvokeGames.Game.Levels.Signals {
-    public class LevelGeneratedSignal {
+    public class WillGenerateLevelSignal {
         public readonly Transform root;
         
-        public LevelGeneratedSignal(Transform root) {
+        public WillGenerateLevelSignal(Transform root) {
             this.root = root;
         }
     }
