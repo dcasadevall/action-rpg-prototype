@@ -12,6 +12,7 @@ namespace EvokeGames.Game.Levels {
         int TileHeightSize { get; }
         
         int NumDoors { get; }
+        WallElement FirstConnectedDoor { get; }
         IEnumerable<WallElement> Doors { get; }
         
         TransformData TransformDataForWallElement(WallSide side, int tileIndex);

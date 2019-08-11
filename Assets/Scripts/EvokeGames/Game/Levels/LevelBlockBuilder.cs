@@ -44,6 +44,9 @@ namespace EvokeGames.Game.Levels {
         }
         
         #region ConnectingBlock
+        /// <summary>
+        /// Connects the given parent block to the given new block instance.
+        /// </summary>
         private void ConnectToAdjacentBlock(ILevelBlockInstance parentBlock, ILevelBlockInstance newLevelBlockInstance) {
             // First, find the position of the new block. This position is relative to connecting door.
             // Our X / Y offset changes based on the side we are connecting to.

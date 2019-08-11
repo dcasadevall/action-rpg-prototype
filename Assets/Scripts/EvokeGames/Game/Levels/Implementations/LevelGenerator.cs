@@ -76,6 +76,7 @@ namespace EvokeGames.Game.Levels.Implementations {
                     connectedBlock.Transform.name += string.Format(" {0}", levelGenerationContext.numBlocksSpawned);
                     levelGenerationContext.numBlocksSpawned++;
                     _signaler.FireSignal(new BlockRegisteredSignal(connectedBlock));
+                    _signaler.FireSignal(new DoorConnectedSignal(levelBlock, door, connectedBlock));
 
                     queue.Enqueue(connectedBlock);
                     yield return connectedBlock;

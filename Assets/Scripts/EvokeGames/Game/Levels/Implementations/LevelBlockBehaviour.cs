@@ -53,6 +53,8 @@ namespace EvokeGames.Game.Levels.Implementations {
                 }
             }
         }
+        
+        public WallElement FirstConnectedDoor { get; private set; }
 
         [BoxGroup("$InfoMessage")]
         [HideIf("HasLevelBlockGenerator")]
@@ -166,7 +168,12 @@ namespace EvokeGames.Game.Levels.Implementations {
             instantiatedDoor.transform.SetParent(wallRoot);
             instantiatedDoor.transform.localPosition = transformData.position;
             instantiatedDoor.transform.localRotation = transformData.rotation;
-            return new WallElement(tileIndex, side, WallElementType.Door, instantiatedDoor.transform);
+            WallElement door = new WallElement(tileIndex, side, WallElementType.Door, instantiatedDoor.transform);
+            if (FirstConnectedDoor == null) {
+                FirstConnectedDoor = door;
+            }
+
+            return door;
         }
 
         public void BlockDoor(WallElement door) {

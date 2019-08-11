@@ -14,6 +14,7 @@ namespace EvokeGames.Game.Levels {
         public override void InstallBindings() {
             // Signals
             Container.DeclareSignal<BlockRegisteredSignal>().OptionalSubscriber();
+            Container.DeclareSignal<DoorConnectedSignal>().OptionalSubscriber();
             Container.DeclareSignal<TileRegisteredSignal>().OptionalSubscriber();
             Container.DeclareSignal<WillGenerateLevelSignal>().OptionalSubscriber();
             Container.DeclareSignal<DidGenerateLevelSignal>().OptionalSubscriber();

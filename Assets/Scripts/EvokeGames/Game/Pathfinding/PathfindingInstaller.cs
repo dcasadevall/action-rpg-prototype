@@ -9,6 +9,9 @@ namespace EvokeGames.Game.Pathfinding {
             Container.BindSignal<BlockRegisteredSignal>()
                      .ToMethod<PathfindingGridGenerator>(x => x.HandleBlockRegistered).FromResolve();
             
+            Container.BindSignal<DoorConnectedSignal>()
+                     .ToMethod<PathfindingGridGenerator>(x => x.HandleDoorConnected).FromResolve();
+            
             Container.BindSignal<WillGenerateLevelSignal>()
                      .ToMethod<PathfindingGridGenerator>(x => x.HandleWillGenerateLevel).FromResolve();
             
