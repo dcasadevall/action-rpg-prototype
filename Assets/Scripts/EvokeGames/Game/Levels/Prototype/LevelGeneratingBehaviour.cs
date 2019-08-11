@@ -32,7 +32,8 @@ namespace EvokeGames.Game.Levels.Prototype {
         private LevelGenerator LevelGenerator {
             get {
                 if (_levelGenerator == null) {
-                    _levelGenerator = new LevelGenerator(new LevelGrid(new NoopSignaler()),
+                    _levelGenerator = new LevelGenerator(new NoopSignaler(), 
+                                                         new LevelGrid(new NoopSignaler()),
                                                          _levelGenerationData,
                                                          randomProvider);
                 }

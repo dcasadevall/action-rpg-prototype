@@ -7,7 +7,6 @@ namespace EvokeGames.Game.Project {
         public override void InstallBindings() {
             SignalBusInstaller.Install(Container);
             Container.Bind<IRandomProvider>().To<UniformlyDistributedRandomProvider>().AsSingle();
-            Container.Bind<ISignaler>().To<ZenjectSignaler>().AsSingle();
         }
     }
 }

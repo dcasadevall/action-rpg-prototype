@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using DefaultNamespace;
+using EvokeGames.Game.Levels.Signals;
 using EvokeGames.Game.Signaling;
 using Sirenix.Utilities;
 using UnityEngine;
@@ -33,7 +34,8 @@ namespace EvokeGames.Game.Levels.Implementations {
                         return false;
                     }
 
-                    _signaler.FireSignal(new TileRegisteredSignal(new Vector2(xPos, yPos),
+                    _signaler.FireSignal(new TileRegisteredSignal(blockInstance,
+                                                                  new Vector2(xPos, yPos),
                                                                   blockInstance.TileWidthSize,
                                                                   blockInstance.TileHeightSize));
                     tilesToAdd.Add(tileKey);

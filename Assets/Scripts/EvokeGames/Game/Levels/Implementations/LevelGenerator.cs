@@ -1,21 +1,25 @@
 ﻿using System.Collections.Generic;
-using DefaultNamespace;
 using EvokeGames.Debug;
+using EvokeGames.Game.Levels.Signals;
+using EvokeGames.Game.Signaling;
 using EvokeGames.Game.Utils;
 using EvokeGames.Math.Random;
 using UnityEngine;
 
 namespace EvokeGames.Game.Levels.Implementations {
     public class LevelGenerator : ILevelGenerator {
+        private readonly ISignaler _signaler;
         private readonly IRandomProvider _randomProvider;
         private readonly ILevelGrid _levelGrid;
         private readonly ILevelGenerationData _levelGenerationData;
         private Transform _rootTransform;
         private Transform _currentLeaf;
 
-        public LevelGenerator(ILevelGrid levelGrid,
+        public LevelGenerator(ISignaler signaler,
+                              ILevelGrid levelGrid,
                               ILevelGenerationData levelGenerationData,
                               IRandomProvider randomProvider) {
+            _signaler = signaler;
             _randomProvider = randomProvider;
             _levelGrid = levelGrid;
             _levelGenerationData = levelGenerationData;
@@ -24,6 +28,7 @@ namespace EvokeGames.Game.Levels.Implementations {
         public void GenerateLevel(Transform root) {
             _rootTransform = root;
             _currentLeaf = root;
+            _signaler.FireSignal(new LevelGeneratedSignal(root));
             ILevelBlockInstance startingBlock = InstantiateBlockWithoutDoors(_levelGenerationData.StartingBlockPrefab);
             using (var enumerator = GenerateLevelEnumerator(startingBlock).GetEnumerator()) {
                 do { } while (enumerator.MoveNext());
@@ -185,17 +190,23 @@ namespace EvokeGames.Game.Levels.Implementations {
         }
 
         private ILevelBlockInstance InstantiateBlockWithoutDoors(IPrefabReference levelBlockPrefab) {
-            return new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
-                   .WithRootTransform(_currentLeaf).Build();
+            ILevelBlockInstance levelBlockInstance = new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
+                                                     .WithRootTransform(_currentLeaf).Build();
+
+            _signaler.FireSignal(new BlockRegisteredSignal(levelBlockInstance));
+            return levelBlockInstance;
         }
 
         private ILevelBlockInstance InstantiateLevelBlockConnectingDoor(IPrefabReference levelBlockPrefab,
                                                                         ILevelBlockInstance parentBlock,
                                                                         WallElement door) {
-            return new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
-                   .WithRootTransform(_currentLeaf)
-                   .WithConnectedBlock(parentBlock, door)
-                   .Build();
+            ILevelBlockInstance levelBlockInstance = new LevelBlockBuilder(_randomProvider, levelBlockPrefab)
+                                                     .WithRootTransform(_currentLeaf)
+                                                     .WithConnectedBlock(parentBlock, door)
+                                                     .Build();
+
+            _signaler.FireSignal(new BlockRegisteredSignal(levelBlockInstance));
+            return levelBlockInstance;
         }
     }
 }

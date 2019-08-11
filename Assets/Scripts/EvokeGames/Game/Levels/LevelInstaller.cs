@@ -1,5 +1,7 @@
 using EvokeGames.Game.Levels.Implementations;
 using EvokeGames.Game.Levels.Serialized;
+using EvokeGames.Game.Levels.Signals;
+using EvokeGames.Game.Signaling;
 using EvokeGames.Math.Random;
 using UnityEngine;
 using Zenject;
@@ -10,6 +12,12 @@ namespace EvokeGames.Game.Levels {
         private SerializedLevelGenerationData _levelGenerationData;
 
         public override void InstallBindings() {
+            // Signals
+            Container.DeclareSignal<BlockRegisteredSignal>().OptionalSubscriber();
+            Container.DeclareSignal<TileRegisteredSignal>().OptionalSubscriber();
+            Container.DeclareSignal<LevelGeneratedSignal>().OptionalSubscriber();
+            
+            Container.Bind<ISignaler>().To<ZenjectSignaler>().AsSingle();
             Container.Bind<ILevelGenerator>().To<LevelGenerator>().AsSingle();
             Container.Bind<ILevelGrid>().To<LevelGrid>().AsSingle();
             Container.Bind<IInitializable>().To<LevelSpawner>().AsSingle();
