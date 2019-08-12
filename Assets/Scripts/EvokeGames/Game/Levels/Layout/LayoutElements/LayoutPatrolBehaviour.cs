@@ -9,11 +9,12 @@ namespace EvokeGames.Game.Levels.Layout.LayoutElements {
     // One could just serialize the concrete implementation instead.
     [RequireComponent(typeof(IAstarAI))]
     [InfoBox("Objects with this behaviour will choose the closest patrol route to roam in.")]
-    public class LayoutPatrolBehaviour : SerializedMonoBehaviour, ILayoutElement {
+    public class LayoutPatrolBehaviour : SerializedMonoBehaviour, ILayoutPatrolHandler, ILayoutElement {
         [SerializeField]
         private IAstarAI _astarAi;
         private IPatrolRoute _patrolRoute;
         private int _index;
+        private bool _isPatrolling = false;
         
         public void HandleSpawn(ILayout layout) {
             // Find closest route
@@ -36,21 +37,14 @@ namespace EvokeGames.Game.Levels.Layout.LayoutElements {
 
             // Assign route and start at closest node.
             _patrolRoute = closestRoute;
-            closestDistance = float.MaxValue;
-            int nodeIndex = 0;
-            foreach (var node in _patrolRoute.PatrolNodes) {
-                float distance = Vector3.Distance(transform.position, node.Transform.position);
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    _index = nodeIndex;
-                }
-
-                nodeIndex++;
-            }
         }
 
         private void Update() {
             if (_patrolRoute == null) {
+                return;
+            }
+
+            if (!_isPatrolling) {
                 return;
             }
             
@@ -71,6 +65,26 @@ namespace EvokeGames.Game.Levels.Layout.LayoutElements {
             if (search) {
                 _astarAi.SearchPath();
             }
+        }
+
+        public void StartPatrol() {
+            float closestDistance = float.MaxValue;
+            int nodeIndex = 0;
+            foreach (var node in _patrolRoute.PatrolNodes) {
+                float distance = Vector3.Distance(transform.position, node.Transform.position);
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    _index = nodeIndex;
+                }
+
+                nodeIndex++;
+            }
+
+            _isPatrolling = true;
+        }
+
+        public void InterruptPatrol() {
+            _isPatrolling = false;
         }
     }
 }

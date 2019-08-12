@@ -7,11 +7,11 @@ namespace EvokeGames.Game.Utils {
     public class GameObjectPrefabReference : IPrefabReference {
         private GameObject _prefab;
         public GameObjectPrefabReference(GameObject prefab) {
-            this._prefab = prefab;
+            _prefab = prefab;
         }
         
         public GameObject Instantiate() {
-            return Object.Instantiate(this._prefab);
+            return Object.Instantiate(_prefab);
         }
     }
 }

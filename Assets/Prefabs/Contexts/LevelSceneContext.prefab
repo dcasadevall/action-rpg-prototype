@@ -12,6 +12,8 @@ GameObject:
   - component: {fileID: 8783937975465238239}
   - component: {fileID: 8783937975465238177}
   - component: {fileID: 116513051}
+  - component: {fileID: 1168779269854121685}
+  - component: {fileID: 2973317280468931563}
   m_Layer: 0
   m_Name: LevelSceneContext
   m_TagString: Untagged
@@ -49,6 +51,8 @@ MonoBehaviour:
   _monoInstallers:
   - {fileID: 8783937975465238177}
   - {fileID: 116513051}
+  - {fileID: 1168779269854121685}
+  - {fileID: 2973317280468931563}
   _installerPrefabs: []
   _autoRun: 1
   OnPreInstall:
@@ -100,3 +104,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fcf694a7c4d354852b0f2a98bac486d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1168779269854121685
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8783937975465238236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e58af09239ea54edcb1ab029efdbb7f7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _cameraPrefab: {fileID: 8244620322402525729, guid: 819beb5337323459fb1af4c13938a66b,
+    type: 3}
+--- !u!114 &2973317280468931563
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8783937975465238236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 016718facd2c4172a2eff5e8a908d5e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _playerPrefab: {fileID: 3667101280031194059, guid: 8dee3f7db53d24e6db3208435ac0e579,
+    type: 3}
