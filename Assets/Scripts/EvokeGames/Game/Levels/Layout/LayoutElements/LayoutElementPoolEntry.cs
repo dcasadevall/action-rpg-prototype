@@ -1,8 +1,7 @@
 using System;
-using EvokeGames.Game.Levels.Layout;
 using UnityEngine;
 
-namespace DefaultNamespace {
+namespace EvokeGames.Game.Levels.Layout.LayoutElements {
     [Serializable]
     public class LayoutElementPoolEntry {
         public LayoutElementType elementType;

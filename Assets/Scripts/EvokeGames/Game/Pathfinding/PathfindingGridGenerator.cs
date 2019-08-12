@@ -22,6 +22,7 @@ namespace EvokeGames.Game.Pathfinding {
 
         public void HandleWillGenerateLevel(WillGenerateLevelSignal signal) {
             AstarPath.active = signal.root.gameObject.AddComponent<AstarPath>();
+            AstarPath.active.logPathResults = PathLog.OnlyErrors; // TODO: Settings injected
             AstarPath.active.scanOnStartup = false;
         }
 

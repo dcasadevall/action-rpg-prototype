@@ -1,7 +1,6 @@
-using EvokeGames.Math;
 using UnityEngine;
 
-namespace EvokeGames.Game.Levels.Layout {
+namespace EvokeGames.Game.Levels.Layout.LayoutElements {
     public class LayoutElementSpawner : MonoBehaviour {
         [SerializeField]
         private LayoutElementType _elementType;
@@ -13,7 +12,7 @@ namespace EvokeGames.Game.Levels.Layout {
         [SerializeField]
         private LayoutElementPoolData _poolData;
 
-        public void Spawn() {
+        public void Spawn(ILayout layout) {
             if (Random.Range(0, _spawnChance) >= _spawnChance) {
                 return;
             }
@@ -24,6 +23,7 @@ namespace EvokeGames.Game.Levels.Layout {
                         Instantiate(layoutElementPool.prefabPool[Random.Range(0, layoutElementPool.prefabPool.Length)]);
 
                     instantiatedElement.transform.SetParent(transform, worldPositionStays: false);
+                    instantiatedElement.GetComponent<ILayoutElement>()?.HandleSpawn(layout);
                     break;
                 }
             }

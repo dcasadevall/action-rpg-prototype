@@ -12,4 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 623fc20539934209b3e1f2f8175540bf, type: 3}
   m_Name: LayoutElementPoolData
   m_EditorClassIdentifier: 
-  layoutElementPools: []
+  layoutElementPools:
+  - elementType: 1
+    prefabPool:
+    - {fileID: 4987354107789663767, guid: dd929b4aaac8b4ca3a38279962e2b4bb, type: 3}

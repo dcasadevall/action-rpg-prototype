@@ -197,7 +197,7 @@ namespace EvokeGames.Game.Levels.Implementations {
         }
 
         public void HandleSpawn() {
-            GetComponent<LayoutSpawner>()?.SpawnLayout(transform);
+            GetComponent<LayoutSpawner>()?.SpawnLayout(this);
         }
 
         public void Destroy() {

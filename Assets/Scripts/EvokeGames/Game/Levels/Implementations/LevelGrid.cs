@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using DefaultNamespace;
 using EvokeGames.Game.Levels.Signals;
 using EvokeGames.Game.Signaling;
 using Sirenix.Utilities;
