@@ -1,4 +1,5 @@
-namespace EvokeGames.Game.Levels.Layout.LayoutElements {
+
+namespace EvokeGames.Game.Npcs.AI {
     public interface ILayoutPatrolHandler {
         void StartPatrol();
         void InterruptPatrol();

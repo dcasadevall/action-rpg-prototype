@@ -9,7 +9,6 @@ namespace EvokeGames.Game.Npcs {
             }
             
             AstarAi.destination = Context.engagedCharacter.position;
-            // AstarAi.SearchPath();
         }
     }
 }

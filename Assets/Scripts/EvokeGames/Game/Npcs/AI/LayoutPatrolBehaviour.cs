@@ -1,10 +1,12 @@
 using EvokeGames.Debug;
+using EvokeGames.Game.Levels.Layout;
+using EvokeGames.Game.Levels.Layout.LayoutElements;
 using EvokeGames.Game.Pathfinding;
 using Pathfinding;
 using Sirenix.OdinInspector;
 using UnityEngine;
 
-namespace EvokeGames.Game.Levels.Layout.LayoutElements {
+namespace EvokeGames.Game.Npcs.AI {
     // NOTE: We use SerializedMonoBehaviour here so we can serialize an interface.
     // One could just serialize the concrete implementation instead.
     [RequireComponent(typeof(IAstarAI))]
