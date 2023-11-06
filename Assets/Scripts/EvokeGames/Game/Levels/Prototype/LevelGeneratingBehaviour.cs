@@ -5,7 +5,7 @@ using EvokeGames.Game.Levels.Serialized;
 using EvokeGames.Game.Signaling;
 using EvokeGames.Math.Random;
 using Sirenix.OdinInspector;
-using UnityEditor.Experimental.SceneManagement;
+
 using UnityEngine;
 using Zenject;
 
@@ -50,7 +50,7 @@ namespace EvokeGames.Game.Levels.Prototype {
             }
 
             // Don't create test block if in prefab editor mode.
-            if (PrefabStageUtility.GetCurrentPrefabStage() != null) {
+            if (UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage() != null) {
                 return;
             }
 
